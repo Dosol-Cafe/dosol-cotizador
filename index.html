@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOSOL CAFÉ | Cotizador de Eventos</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Theme Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F4EF',
+            'cream-dark': '#EFEAE1',
+            espresso: '#2C1E16',
+            'espresso-light': '#432F24',
+            caramel: '#C48F5A',
+            'caramel-dark': '#A87442',
+            'caramel-soft': '#F5ECE2',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 35px -10px rgba(44, 30, 22, 0.08)',
+            card: '0 4px 20px -2px rgba(44, 30, 22, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #E7DFD3;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2C1E16;
+      border: 3px solid #C48F5A;
+      margin-top: -8px;
+      box-shadow: 0 2px 8px rgba(44, 30, 22, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #432F24;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #E7DFD3;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2C1E16;
+      border: 3px solid #C48F5A;
+      box-shadow: 0 2px 8px rgba(44, 30, 22, 0.25);
+      transition: transform 0.15s ease;
+    }
+    /* Smooth subtle scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased selection:bg-caramel/30 selection:text-espresso min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 ease-out">
+    <div class="bg-espresso text-white px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5 text-sm font-medium border border-caramel/40">
+      <svg class="w-4 h-4 text-caramel shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">¡Cotización copiada al portapapeles!</span>
+    </div>
+  </div>
+
+  <!-- Header / Hero -->
+  <header class="w-full bg-cream border-b border-espresso/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-14 sm:pb-12 text-center">
+      <!-- Brand Pill -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-caramel-soft border border-caramel/30 text-caramel-dark text-xs font-semibold tracking-widest uppercase mb-5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        Lata PET 350ml • Barra de Especialidad
+      </div>
+
+      <!-- Typographic Logo -->
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-espresso">
+        DOSOL <span class="text-caramel font-medium italic">CAFÉ</span>
+      </h1>
+      <p class="mt-3 sm:mt-4 text-base sm:text-lg text-espresso/75 max-w-2xl mx-auto leading-relaxed">
+        Cotizador de Latas de Café Frío Personalizado para Eventos
+      </p>
+
+      <!-- Volume Tier Pills -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <span id="badge-tier-1" class="px-3.5 py-1.5 rounded-full border transition-all duration-200 bg-white border-espresso/15 text-espresso/80 font-medium">
+          10–49 latas: <strong class="text-espresso">$79 c/u</strong>
+        </span>
+        <span id="badge-tier-2" class="px-3.5 py-1.5 rounded-full border transition-all duration-200 bg-white border-espresso/15 text-espresso/80 font-medium">
+          50–200 latas: <strong class="text-espresso">$69 c/u</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+      <!-- Left Column: Interactive Form -->
+      <section class="lg:col-span-7 space-y-6 sm:space-y-8">
+
+        <!-- 1. Tipo de Evento -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-espresso/5">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-full bg-caramel-soft text-caramel-dark font-serif font-bold flex items-center justify-center text-sm shrink-0">1</span>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Tipo de evento</h2>
+              <p class="text-xs sm:text-sm text-espresso/60">Selecciona la ocasión para personalizar tu propuesta.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="event-type-grid">
+            <button type="button" data-event="Despedida de soltera" class="event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso bg-caramel-soft/60 text-espresso transition-all duration-200 hover:border-espresso">
+              <svg class="w-6 h-6 mb-2 text-caramel-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-center leading-tight">Despedida de soltera</span>
+            </button>
+
+            <button type="button" data-event="Gender reveal" class="event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso/10 bg-white text-espresso/80 transition-all duration-200 hover:border-caramel/60">
+              <svg class="w-6 h-6 mb-2 text-espresso/60 group-hover:text-caramel-dark transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-center leading-tight">Gender reveal</span>
+            </button>
+
+            <button type="button" data-event="Evento Corporativo" class="event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso/10 bg-white text-espresso/80 transition-all duration-200 hover:border-caramel/60">
+              <svg class="w-6 h-6 mb-2 text-espresso/60 group-hover:text-caramel-dark transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-center leading-tight">Corporativo</span>
+            </button>
+
+            <button type="button" data-event="Cumpleaños / Social" class="event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso/10 bg-white text-espresso/80 transition-all duration-200 hover:border-caramel/60">
+              <svg class="w-6 h-6 mb-2 text-espresso/60 group-hover:text-caramel-dark transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.055 4.024.165C17.155 8.51 18 9.473 18 10.608v2.513m-3-4.87v-1.5m-6 1.5v-1.5m12 9.75l-1.5.75a3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0 3.354 3.354 0 00-3 0 3.354 3.354 0 01-3 0L3 16.5m15-3.38a48.474 48.474 0 00-6-.37c-2.032 0-4.034.125-6 .37m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.17c0 .62-.504 1.124-1.125 1.124H4.125A1.125 1.125 0 013 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 016 13.12" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-center leading-tight">Cumpleaños</span>
+            </button>
+
+            <button type="button" data-event="Otro" class="event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso/10 bg-white text-espresso/80 transition-all duration-200 hover:border-caramel/60">
+              <svg class="w-6 h-6 mb-2 text-espresso/60 group-hover:text-caramel-dark transition-colors" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM18.75 12a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+              </svg>
+              <span class="text-xs sm:text-sm font-semibold text-center leading-tight">Otro</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2 y 3. Cantidad de Latas por Sabor -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-espresso/5">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-caramel-soft text-caramel-dark font-serif font-bold flex items-center justify-center text-sm shrink-0">2</span>
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Cantidad de latas por sabor</h2>
+                <p class="text-xs sm:text-sm text-espresso/60">Elige cuántas latas deseas de cada sabor (mínimo 10, máximo 200 en total).</p>
+              </div>
+            </div>
+            <div class="bg-cream px-4 py-2 rounded-2xl border border-espresso/10 text-right">
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-espresso/50">Total de latas</span>
+              <span id="total-cans-badge" class="font-serif text-2xl font-bold text-espresso">30</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Latte -->
+            <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-espresso/10 bg-cream/30">
+              <div>
+                <span class="block text-sm sm:text-base font-semibold text-espresso">Latte</span>
+                <span class="block text-xs text-espresso/60">Espresso doble + leche cremosa</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-espresso/10 shadow-sm">
+                <button type="button" data-flavor="latte" data-step="-5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Restar 5 Latte">−</button>
+                <input type="number" id="qty-latte" min="0" max="200" value="10" class="w-14 text-center font-serif text-xl font-bold text-espresso bg-transparent focus:outline-none" />
+                <button type="button" data-flavor="latte" data-step="5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Sumar 5 Latte">+</button>
+              </div>
+            </div>
+
+            <!-- Caramel -->
+            <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-espresso/10 bg-cream/30">
+              <div>
+                <span class="block text-sm sm:text-base font-semibold text-espresso">Caramel</span>
+                <span class="block text-xs text-espresso/60">Toque dulce de caramelo artesanal</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-espresso/10 shadow-sm">
+                <button type="button" data-flavor="caramel" data-step="-5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Restar 5 Caramel">−</button>
+                <input type="number" id="qty-caramel" min="0" max="200" value="10" class="w-14 text-center font-serif text-xl font-bold text-espresso bg-transparent focus:outline-none" />
+                <button type="button" data-flavor="caramel" data-step="5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Sumar 5 Caramel">+</button>
+              </div>
+            </div>
+
+            <!-- Moka -->
+            <div class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-espresso/10 bg-cream/30">
+              <div>
+                <span class="block text-sm sm:text-base font-semibold text-espresso">Moka</span>
+                <span class="block text-xs text-espresso/60">Cacao oscuro y espresso frío</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-espresso/10 shadow-sm">
+                <button type="button" data-flavor="moka" data-step="-5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Restar 5 Moka">−</button>
+                <input type="number" id="qty-moka" min="0" max="200" value="10" class="w-14 text-center font-serif text-xl font-bold text-espresso bg-transparent focus:outline-none" />
+                <button type="button" data-flavor="moka" data-step="5" class="flavor-step-btn w-8 h-8 rounded-lg bg-cream text-espresso hover:bg-caramel-soft transition flex items-center justify-center font-bold" aria-label="Sumar 5 Moka">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Min / Max Warning -->
+          <p id="qty-warning" class="hidden mt-3 text-xs text-red-600 font-medium">El pedido mínimo es de 10 latas en total. Se ajustará la tarifa al mínimo de 10.</p>
+
+          <!-- Dynamic Discount Hint -->
+          <div id="volume-hint" class="mt-4 text-xs sm:text-sm bg-caramel-soft/70 text-espresso/85 rounded-2xl px-4 py-2.5 flex items-center gap-2 border border-caramel/20">
+            <svg class="w-4 h-4 text-caramel-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="volume-hint-text">¡Agrega <strong>20 latas más</strong> para bajar el precio a <strong>$69 MXN c/u</strong>!</span>
+          </div>
+        </div>
+
+        <!-- 4. Personalización de Etiqueta -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-espresso/5">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-full bg-caramel-soft text-caramel-dark font-serif font-bold flex items-center justify-center text-sm shrink-0">3</span>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Diseño y etiqueta personalizada</h2>
+              <p class="text-xs sm:text-sm text-espresso/60">¡Gratis a partir de 25 piezas! En pedidos menores a 25 piezas tiene un costo de $200 MXN.</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="label-card flex items-center justify-between p-4 rounded-2xl border-2 border-espresso/10 bg-white cursor-pointer transition-all duration-200 hover:border-caramel/50">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="label-type" value="Diseño estándar DOSOL" data-custom="false" class="w-4 h-4 accent-espresso" />
+                <div>
+                  <span class="block text-sm font-semibold text-espresso">Diseño estándar DOSOL</span>
+                  <span class="block text-xs text-espresso/60">Nuestra etiqueta minimalista de casa.</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-espresso/60">$0</span>
+            </label>
+
+            <label class="label-card flex items-center justify-between p-4 rounded-2xl border-2 border-espresso bg-caramel-soft/50 cursor-pointer transition-all duration-200">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="label-type" value="Diseño y etiqueta personalizada" data-custom="true" checked class="w-4 h-4 accent-espresso" />
+                <div>
+                  <span class="block text-sm font-semibold text-espresso">Diseño y etiqueta personalizada</span>
+                  <span class="block text-xs text-espresso/60">Con el logo, nombres, fecha y colores de tu evento.</span>
+                </div>
+              </div>
+              <span id="custom-label-price-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">GRATIS</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. Fecha y Ciudad -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-espresso/5">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-full bg-caramel-soft text-caramel-dark font-serif font-bold flex items-center justify-center text-sm shrink-0">4</span>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Detalles del evento</h2>
+              <p class="text-xs sm:text-sm text-espresso/60">Ayúdanos a verificar disponibilidad en tu fecha.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="event-date" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70 mb-2">Fecha del evento</label>
+              <input type="date" id="event-date" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" />
+            </div>
+
+            <div>
+              <label for="event-city" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70 mb-2">Ciudad / Municipio</label>
+              <input type="text" id="event-city" placeholder="Ej. Guadalupe, Monterrey, San Pedro..." list="mty-cities" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" />
+              <datalist id="mty-cities">
+                <option value="Guadalupe, N.L."></option>
+                <option value="Monterrey, N.L."></option>
+                <option value="San Pedro Garza García, N.L."></option>
+                <option value="San Nicolás de los Garza, N.L."></option>
+                <option value="Apodaca, N.L."></option>
+                <option value="Santa Catarina, N.L."></option>
+                <option value="General Escobedo, N.L."></option>
+              </datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Extras Opcionales -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-espresso/5">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-full bg-caramel-soft text-caramel-dark font-serif font-bold flex items-center justify-center text-sm shrink-0">5</span>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">Extras opcionales</h2>
+              <p class="text-xs sm:text-sm text-espresso/60">Complementa la experiencia de tu barra de café frío.</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="extra-card flex items-center justify-between p-4 rounded-2xl border-2 border-espresso/10 bg-white cursor-pointer transition-all duration-200 hover:border-caramel/50">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" value="Renta de hielera" data-price="450" class="extra-checkbox w-4 h-4 accent-espresso rounded" />
+                <div>
+                  <span class="block text-sm font-semibold text-espresso">Renta de hielera</span>
+                  <span class="block text-xs text-espresso/60">Mantiene tus latas frías y listas para servir.</span>
+                </div>
+              </div>
+              <span class="text-sm font-bold text-espresso">$450</span>
+            </label>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Sticky Summary Panel -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-8">
+        <div class="bg-white rounded-3xl shadow-soft border border-espresso/10 overflow-hidden">
+          <!-- Summary Top Banner -->
+          <div class="bg-espresso text-white px-6 sm:px-8 py-6">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-widest text-caramel">Resumen estimado</span>
+              <span id="summary-event-badge" class="text-xs font-medium bg-white/10 px-3 py-1 rounded-full">Despedida de soltera</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold mt-2">Tu Cotización</h3>
+            <p id="summary-meta" class="text-xs text-white/70 mt-1">30 latas de 350ml • Fecha por definir</p>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="p-6 sm:p-8 space-y-5">
+            <div class="space-y-3 text-sm">
+              <!-- Base Cans -->
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="font-semibold text-espresso">Latas base (<span id="sum-qty">30</span> × <span id="sum-unit-price">$79</span>)</p>
+                  <p id="sum-tier-label" class="text-xs text-caramel-dark font-medium">Tarifa 10–49 latas</p>
+                </div>
+                <span id="sum-base-total" class="font-semibold text-espresso whitespace-nowrap">$2,370</span>
+              </div>
+
+              <!-- Label Personalization -->
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="font-medium text-espresso/85">Diseño y etiqueta</p>
+                  <p id="sum-label-name" class="text-xs text-espresso/55">Diseño y etiqueta personalizada (Gratis)</p>
+                </div>
+                <span id="sum-label-total" class="font-medium text-espresso whitespace-nowrap">$0</span>
+              </div>
+
+              <!-- Selected Flavors Breakdown -->
+              <div class="pt-3 border-t border-espresso/10">
+                <p class="text-xs font-semibold uppercase tracking-wider text-espresso/50 mb-1.5">Desglose por sabor</p>
+                <div id="sum-flavors" class="space-y-1 text-xs sm:text-sm text-espresso/80 leading-relaxed">
+                  <div class="flex justify-between"><span>Latte</span><span class="font-semibold">10 latas</span></div>
+                  <div class="flex justify-between"><span>Caramel</span><span class="font-semibold">10 latas</span></div>
+                  <div class="flex justify-between"><span>Moka</span><span class="font-semibold">10 latas</span></div>
+                </div>
+              </div>
+
+              <!-- Extras list -->
+              <div id="sum-extras-container" class="hidden pt-3 border-t border-espresso/10 space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-espresso/50">Extras seleccionados</p>
+                <div id="sum-extras-list" class="space-y-1.5 text-sm"></div>
+              </div>
+            </div>
+
+            <!-- Total Box -->
+            <div class="bg-cream rounded-2xl p-5 border border-espresso/10">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-sm font-semibold text-espresso/80">Total estimado</span>
+                <div class="text-right">
+                  <span id="sum-grand-total" class="font-serif text-3xl sm:text-4xl font-bold text-espresso">$2,370</span>
+                  <span class="text-xs font-semibold text-espresso/60 ml-1">MXN</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-espresso/55 mt-2 leading-relaxed">
+                * Precios de referencia en pesos mexicanos. La cotización final se confirma al apartar tu fecha.
+              </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-3 pt-1">
+              <button type="button" id="btn-whatsapp" class="w-full py-4 px-5 rounded-2xl bg-espresso hover:bg-espresso-light text-white font-semibold text-sm sm:text-base shadow-lg shadow-espresso/20 transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                <svg class="w-5 h-5 text-caramel shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.131.559 4.132 1.539 5.875l-1.635 5.973 6.112-1.603c1.691.923 3.628 1.448 5.689 1.448h.005c6.627 0 12-5.373 12-12 0-6.626-5.373-11.993-12.01-11.993zm0 21.849c-1.832 0-3.62-.493-5.182-1.422l-.371-.22-3.854 1.011 1.028-3.757-.242-.385c-1.022-1.624-1.561-3.504-1.561-5.436 0-5.425 4.414-9.839 9.844-9.839 5.426 0 9.839 4.414 9.839 9.839 0 5.426-4.413 9.839-9.501 9.839z"/>
+                </svg>
+                Enviar cotización por WhatsApp
+              </button>
+
+              <button type="button" id="btn-copy" class="w-full py-3.5 px-5 rounded-2xl bg-cream hover:bg-cream-dark text-espresso border border-espresso/15 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99]">
+                <svg class="w-4 h-4 text-espresso/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copiar cotización
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full border-t border-espresso/10 mt-12 py-8 text-center text-xs text-espresso/55">
+    <p class="font-serif text-sm text-espresso/80 mb-1">DOSOL CAFÉ</p>
+    <p>Latas de café frío personalizado • Área Metropolitana de Monterrey, Nuevo León</p>
+  </footer>
+
+  <!-- Interactive Application Logic -->
+  <script>
+    (function () {
+      // Número de WhatsApp de DOSOL CAFÉ (reemplaza por tu número con código de país, ej. 528112345678)
+      const WHATSAPP_NUMBER = '';
+
+      const state = {
+        eventType: 'Despedida de soltera',
+        latte: 10,
+        caramel: 10,
+        moka: 10,
+        date: '',
+        city: '',
+      };
+
+      // DOM Elements
+      const eventBtns = document.querySelectorAll('.event-btn');
+      const qtyLatte = document.getElementById('qty-latte');
+      const qtyCaramel = document.getElementById('qty-caramel');
+      const qtyMoka = document.getElementById('qty-moka');
+      const flavorStepBtns = document.querySelectorAll('.flavor-step-btn');
+      const totalCansBadge = document.getElementById('total-cans-badge');
+      const qtyWarning = document.getElementById('qty-warning');
+
+      const dateInput = document.getElementById('event-date');
+      const cityInput = document.getElementById('event-city');
+      const labelRadios = document.querySelectorAll('input[name="label-type"]');
+      const customLabelPriceBadge = document.getElementById('custom-label-price-badge');
+      const extraCheckboxes = document.querySelectorAll('.extra-checkbox');
+
+      const badgeTier1 = document.getElementById('badge-tier-1');
+      const badgeTier2 = document.getElementById('badge-tier-2');
+      const volumeHintText = document.getElementById('volume-hint-text');
+
+      // Summary Elements
+      const summaryEventBadge = document.getElementById('summary-event-badge');
+      const summaryMeta = document.getElementById('summary-meta');
+      const sumQty = document.getElementById('sum-qty');
+      const sumUnitPrice = document.getElementById('sum-unit-price');
+      const sumTierLabel = document.getElementById('sum-tier-label');
+      const sumBaseTotal = document.getElementById('sum-base-total');
+      const sumLabelName = document.getElementById('sum-label-name');
+      const sumLabelTotal = document.getElementById('sum-label-total');
+      const sumFlavors = document.getElementById('sum-flavors');
+      const sumExtrasContainer = document.getElementById('sum-extras-container');
+      const sumExtrasList = document.getElementById('sum-extras-list');
+      const sumGrandTotal = document.getElementById('sum-grand-total');
+
+      const btnWhatsapp = document.getElementById('btn-whatsapp');
+      const btnCopy = document.getElementById('btn-copy');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+
+      // Currency Formatter
+      const formatMXN = (amount) =>
+        '$' + Number(amount).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+
+      // Format Date (YYYY-MM-DD -> DD/MM/YYYY)
+      const formatDate = (dateStr) => {
+        if (!dateStr) return 'Fecha por definir';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      };
+
+      // Get Unit Price based on Volume Tiers
+      function getUnitPrice(qty) {
+        if (qty >= 50) return { price: 69, label: 'Tarifa 50–200 latas (Mayor descuento)', tier: 2 };
+        return { price: 79, label: 'Tarifa 10–49 latas', tier: 1 };
+      }
+
+      // Highlight Active Tier Pill in Hero
+      function updateTierBadges(activeTier) {
+        const tiers = [badgeTier1, badgeTier2];
+        tiers.forEach((badge, idx) => {
+          if (idx + 1 === activeTier) {
+            badge.className = 'px-3.5 py-1.5 rounded-full border-2 transition-all duration-200 bg-espresso border-espresso text-white font-medium shadow-sm';
+            badge.querySelector('strong').className = 'text-caramel';
+          } else {
+            badge.className = 'px-3.5 py-1.5 rounded-full border transition-all duration-200 bg-white border-espresso/15 text-espresso/80 font-medium';
+            badge.querySelector('strong').className = 'text-espresso';
+          }
+        });
+      }
+
+      // Calculate Quote Details
+      function calculateQuote() {
+        const latte = Math.max(0, parseInt(state.latte, 10) || 0);
+        const caramel = Math.max(0, parseInt(state.caramel, 10) || 0);
+        const moka = Math.max(0, parseInt(state.moka, 10) || 0);
+        const rawQty = latte + caramel + moka;
+        const qty = Math.min(200, rawQty);
+
+        const { price: unitPrice, label: tierLabel, tier } = getUnitPrice(qty);
+        const baseTotal = qty * unitPrice;
+
+        // Label Personalization: Free if >= 25 cans, $200 MXN if < 25 cans (when custom is selected)
+        const selectedLabelRadio = document.querySelector('input[name="label-type"]:checked');
+        const isCustomLabel = selectedLabelRadio ? selectedLabelRadio.dataset.custom === 'true' : false;
+        const labelName = selectedLabelRadio ? selectedLabelRadio.value : 'Diseño estándar DOSOL';
+        let labelTotal = 0;
+        let labelStatusText = 'Estándar ($0)';
+
+        if (isCustomLabel) {
+          if (qty >= 25) {
+            labelTotal = 0;
+            labelStatusText = 'Gratis (25+ piezas)';
+          } else {
+            labelTotal = 200;
+            labelStatusText = 'Menor a 25 piezas (+$200)';
+          }
+        }
+
+        // Extras
+        const selectedExtras = [];
+        let extrasTotal = 0;
+        extraCheckboxes.forEach((cb) => {
+          if (cb.checked) {
+            const p = parseInt(cb.dataset.price, 10);
+            selectedExtras.push({ name: cb.value, price: p });
+            extrasTotal += p;
+          }
+        });
+
+        const grandTotal = baseTotal + labelTotal + extrasTotal;
+
+        return {
+          latte,
+          caramel,
+          moka,
+          rawQty,
+          qty,
+          unitPrice,
+          tierLabel,
+          tier,
+          baseTotal,
+          labelName,
+          isCustomLabel,
+          labelStatusText,
+          labelTotal,
+          selectedExtras,
+          extrasTotal,
+          grandTotal,
+        };
+      }
+
+      // Render Summary & UI Visual States
+      function updateUI() {
+        const q = calculateQuote();
+
+        totalCansBadge.textContent = q.rawQty;
+        updateTierBadges(q.tier);
+
+        // Min warning
+        if (q.rawQty < 10) {
+          qtyWarning.classList.remove('hidden');
+        } else {
+          qtyWarning.classList.add('hidden');
+        }
+
+        // Custom label badge dynamic update
+        if (q.qty >= 25) {
+          customLabelPriceBadge.textContent = 'GRATIS';
+          customLabelPriceBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
+        } else {
+          customLabelPriceBadge.textContent = '+$200 MXN';
+          customLabelPriceBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-caramel-soft text-caramel-dark border border-caramel/30 whitespace-nowrap';
+        }
+
+        // Volume Hint
+        if (q.qty < 50) {
+          volumeHintText.innerHTML = `¡Agrega <strong>${50 - q.qty} latas más</strong> para bajar el precio a <strong>$69 MXN c/u</strong>!`;
+        } else {
+          volumeHintText.innerHTML = `¡Excelente! Tienes nuestra mejor tarifa por volumen: <strong>$69 MXN por lata</strong>.`;
+        }
+
+        // Summary Header
+        summaryEventBadge.textContent = state.eventType;
+        const cityDisplay = state.city.trim() ? ` • ${state.city.trim()}` : '';
+        summaryMeta.textContent = `${q.qty} latas de 350ml • ${formatDate(state.date)}${cityDisplay}`;
+
+        // Breakdown
+        sumQty.textContent = q.qty;
+        sumUnitPrice.textContent = formatMXN(q.unitPrice);
+        sumTierLabel.textContent = q.tierLabel;
+        sumBaseTotal.textContent = formatMXN(q.baseTotal);
+
+        sumLabelName.textContent = `${q.labelName} (${q.labelStatusText})`;
+        sumLabelTotal.textContent = q.isCustomLabel && q.qty >= 25 ? 'GRATIS' : formatMXN(q.labelTotal);
+
+        // Flavors breakdown
+        const flavorRows = [];
+        if (q.latte > 0) flavorRows.push(`<div class="flex justify-between"><span>Latte</span><span class="font-semibold">${q.latte} latas</span></div>`);
+        if (q.caramel > 0) flavorRows.push(`<div class="flex justify-between"><span>Caramel</span><span class="font-semibold">${q.caramel} latas</span></div>`);
+        if (q.moka > 0) flavorRows.push(`<div class="flex justify-between"><span>Moka</span><span class="font-semibold">${q.moka} latas</span></div>`);
+        sumFlavors.innerHTML = flavorRows.length > 0 ? flavorRows.join('') : '<span class="text-red-600">Agrega al menos una lata</span>';
+
+        if (q.selectedExtras.length > 0) {
+          sumExtrasContainer.classList.remove('hidden');
+          sumExtrasList.innerHTML = q.selectedExtras
+            .map(
+              (extra) => `
+              <div class="flex items-center justify-between gap-2 text-espresso/80">
+                <span>${extra.name}</span>
+                <span class="font-medium text-espresso whitespace-nowrap">${formatMXN(extra.price)}</span>
+              </div>
+            `
+            )
+            .join('');
+        } else {
+          sumExtrasContainer.classList.add('hidden');
+          sumExtrasList.innerHTML = '';
+        }
+
+        sumGrandTotal.textContent = formatMXN(q.grandTotal);
+      }
+
+      // Build Plain Text Quote for WhatsApp & Clipboard
+      function buildQuoteText() {
+        const q = calculateQuote();
+        const cityText = state.city.trim() || 'Por definir';
+        const flavorLines = [];
+        if (q.latte > 0) flavorLines.push(`  • Latte: ${q.latte}`);
+        if (q.caramel > 0) flavorLines.push(`  • Caramel: ${q.caramel}`);
+        if (q.moka > 0) flavorLines.push(`  • Moka: ${q.moka}`);
+        const flavorsText = flavorLines.length > 0 ? flavorLines.join('\n') : '  • Por definir';
+
+        const extrasText = q.selectedExtras.length > 0
+          ? q.selectedExtras.map((e) => `  • ${e.name} (${formatMXN(e.price)})`).join('\n')
+          : '  • Ninguno';
+
+        const labelText = q.isCustomLabel && q.qty >= 25
+          ? `${q.labelName} (GRATIS)`
+          : `${q.labelName} (+${formatMXN(q.labelTotal)})`;
+
+        return (
+          `Hola *DOSOL CAFÉ*, me gustaría confirmar la siguiente cotización para mi evento:\n\n` +
+          `• *Tipo de evento:* ${state.eventType}\n` +
+          `• *Fecha:* ${formatDate(state.date)}\n` +
+          `• *Ciudad / Municipio:* ${cityText}\n` +
+          `• *Cantidad total:* ${q.qty} latas (350ml) a ${formatMXN(q.unitPrice)} c/u = ${formatMXN(q.baseTotal)}\n` +
+          `• *Sabores:*\n${flavorsText}\n` +
+          `• *Etiqueta:* ${labelText}\n` +
+          `• *Extras:*\n${extrasText}\n\n` +
+          `*TOTAL ESTIMADO: ${formatMXN(q.grandTotal)} MXN*\n\n` +
+          `¿Me podrían confirmar disponibilidad y pasos para apartar mi fecha? ¡Gracias!`
+        );
+      }
+
+      // Toast helper
+      let toastTimeout;
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-4');
+        }, 2600);
+      }
+
+      // Sync Card Active Borders
+      function syncCardStyles() {
+        labelRadios.forEach((radio) => {
+          const card = radio.closest('.label-card');
+          if (radio.checked) {
+            card.classList.add('border-espresso', 'bg-caramel-soft/50');
+            card.classList.remove('border-espresso/10', 'bg-white');
+          } else {
+            card.classList.remove('border-espresso', 'bg-caramel-soft/50');
+            card.classList.add('border-espresso/10', 'bg-white');
+          }
+        });
+
+        extraCheckboxes.forEach((cb) => {
+          const card = cb.closest('.extra-card');
+          if (cb.checked) {
+            card.classList.add('border-espresso', 'bg-caramel-soft/50');
+            card.classList.remove('border-espresso/10', 'bg-white');
+          } else {
+            card.classList.remove('border-espresso', 'bg-caramel-soft/50');
+            card.classList.add('border-espresso/10', 'bg-white');
+          }
+        });
+      }
+
+      // Event Listeners
+      eventBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.eventType = btn.dataset.event;
+          eventBtns.forEach((b) => {
+            b.className = 'event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso/10 bg-white text-espresso/80 transition-all duration-200 hover:border-caramel/60';
+            b.querySelector('svg').classList.remove('text-caramel-dark');
+            b.querySelector('svg').classList.add('text-espresso/60');
+          });
+          btn.className = 'event-btn group flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-espresso bg-caramel-soft/60 text-espresso transition-all duration-200 hover:border-espresso';
+          btn.querySelector('svg').classList.remove('text-espresso/60');
+          btn.querySelector('svg').classList.add('text-caramel-dark');
+          updateUI();
+        });
+      });
+
+      function setFlavorQty(flavor, val) {
+        const clamped = Math.max(0, Math.min(200, parseInt(val, 10) || 0));
+        state[flavor] = clamped;
+        if (flavor === 'latte') qtyLatte.value = clamped;
+        if (flavor === 'caramel') qtyCaramel.value = clamped;
+        if (flavor === 'moka') qtyMoka.value = clamped;
+        updateUI();
+      }
+
+      flavorStepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const flavor = btn.dataset.flavor;
+          const step = parseInt(btn.dataset.step, 10);
+          setFlavorQty(flavor, state[flavor] + step);
+        });
+      });
+
+      qtyLatte.addEventListener('input', (e) => setFlavorQty('latte', e.target.value));
+      qtyCaramel.addEventListener('input', (e) => setFlavorQty('caramel', e.target.value));
+      qtyMoka.addEventListener('input', (e) => setFlavorQty('moka', e.target.value));
+
+      dateInput.addEventListener('input', (e) => {
+        state.date = e.target.value;
+        updateUI();
+      });
+
+      cityInput.addEventListener('input', (e) => {
+        state.city = e.target.value;
+        updateUI();
+      });
+
+      labelRadios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+          syncCardStyles();
+          updateUI();
+        });
+      });
+
+      extraCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          syncCardStyles();
+          updateUI();
+        });
+      });
+
+      // WhatsApp Action
+      btnWhatsapp.addEventListener('click', () => {
+        const message = encodeURIComponent(buildQuoteText());
+        const baseUrl = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : 'https://wa.me/';
+        window.open(`${baseUrl}?text=${message}`, '_blank', 'noopener,noreferrer');
+      });
+
+      // Clipboard Copy Action (iFrame-safe using execCommand fallback)
+      btnCopy.addEventListener('click', () => {
+        const text = buildQuoteText();
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('¡Cotización copiada al portapapeles!');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente.');
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      });
+
+      // Initialize
+      syncCardStyles();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
