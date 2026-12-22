@@ -4,7 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOSOL CAFÉ | Cotizador de Eventos</title>
+<!-- Meta Pixel Code -->
+<script>
+function activarPixelMeta() {
+    if (window.fbq) return;
 
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+
+    fbq('init', '1838635304072664');
+    fbq('track', 'PageView');
+}
+</script>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -90,6 +107,92 @@
   </style>
 </head>
 <body class="bg-cream text-espresso font-sans antialiased selection:bg-caramel/30 selection:text-espresso min-h-screen flex flex-col">
+
+<!-- Consentimiento de cookies DOSOL -->
+<div id="dosol-cookie-banner" hidden
+style="position:fixed;bottom:16px;left:16px;right:16px;
+max-width:520px;margin:auto;background:#fffdf8;
+color:#483326;padding:18px;border-radius:14px;
+box-shadow:0 4px 25px rgba(0,0,0,.18);
+z-index:9999;font-size:13px;">
+
+    <strong>Tu privacidad es importante</strong>
+
+    <p style="margin:8px 0 14px;">
+        Utilizamos cookies publicitarias para medir
+        y mejorar nuestros anuncios. Puedes aceptarlas
+        o rechazarlas sin afectar tu cotización.
+    </p>
+
+    <div style="display:flex;gap:10px;">
+        <button type="button" id="dosol-cookie-reject"
+        style="flex:1;padding:10px;border:1px solid #483326;
+        border-radius:8px;cursor:pointer;">
+            Rechazar
+        </button>
+
+        <button type="button" id="dosol-cookie-accept"
+        style="flex:1;padding:10px;background:#483326;
+        color:white;border-radius:8px;cursor:pointer;">
+            Aceptar
+        </button>
+    </div>
+</div>
+<!-- Fin consentimiento de cookies DOSOL -->
+
+<!-- Control de consentimiento DOSOL -->
+<script>
+(function () {
+    const banner = document.getElementById('dosol-cookie-banner');
+    const accept = document.getElementById('dosol-cookie-accept');
+    const reject = document.getElementById('dosol-cookie-reject');
+    const key = 'dosol_cookie_consent';
+
+    function guardarPreferencia(value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) {}
+    }
+
+    let consent = null;
+
+    try {
+        consent = localStorage.getItem(key);
+    } catch (e) {}
+
+    if (consent === 'accepted') {
+        activarPixelMeta();
+    } else if (consent !== 'rejected') {
+        banner.hidden = false;
+    }
+
+   
+accept.addEventListener('click', function () {
+    guardarPreferencia('accepted');
+    banner.hidden = true;
+
+    if (typeof window.fbq === 'function') {
+        window.fbq('consent', 'grant');
+    } else {
+        activarPixelMeta();
+    }
+});
+
+
+   
+reject.addEventListener('click', function () {
+    guardarPreferencia('rejected');
+
+    if (typeof window.fbq === 'function') {
+        window.fbq('consent', 'revoke');
+    }
+
+    banner.hidden = true;
+});
+
+})();
+</script>
+<!-- Fin control de consentimiento DOSOL -->
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 ease-out">
@@ -440,6 +543,72 @@
   <footer class="w-full border-t border-espresso/10 mt-12 py-8 text-center text-xs text-espresso/55">
     <p class="font-serif text-sm text-espresso/80 mb-1">DOSOL CAFÉ</p>
     <p>Latas de café frío personalizado • Área Metropolitana de Monterrey, Nuevo León</p>
+ 
+<p class="mt-3">
+    <button type="button"
+        class="underline cursor-pointer"
+        onclick="document.getElementById('dosol-cookie-banner').hidden = false;">
+        Preferencias de cookies
+    </button>
+</p>
+
+<details class="mt-3 max-w-xl mx-auto px-4">
+    <summary class="underline cursor-pointer">
+        Aviso de privacidad
+    </summary>
+
+    <div class="mt-4 text-left leading-relaxed">
+
+        <p><strong>Aviso de privacidad de DOSOL CAFÉ</strong></p>
+
+        <p class="mt-2">
+            [NOMBRE COMPLETO DEL RESPONSABLE],
+            bajo el nombre comercial DOSOL CAFÉ,
+            con domicilio en [DOMICILIO DEL RESPONSABLE],
+            es responsable del tratamiento de sus datos personales.
+        </p>
+
+        <p class="mt-2">
+            Los datos proporcionados mediante nuestras
+            cotizaciones y conversaciones por WhatsApp
+            serán utilizados para atender solicitudes,
+            preparar cotizaciones, gestionar pedidos,
+            coordinar entregas y brindar atención al cliente.
+        </p>
+
+        <p class="mt-2">
+            Utilizamos el píxel de Meta y cookies publicitarias,
+            previa autorización, para medir la efectividad
+            de nuestros anuncios y optimizar nuestras campañas.
+            Meta puede recibir identificadores del navegador
+            e información sobre su actividad en este sitio.
+        </p>
+
+        <p class="mt-2">
+            Puede aceptar, rechazar o modificar sus
+            preferencias mediante el botón
+            Preferencias de cookies.
+        </p>
+
+        <p class="mt-2">
+            Para ejercer sus derechos de acceso,
+            rectificación, cancelación u oposición,
+            revocar su consentimiento o limitar el uso
+            de sus datos, puede enviar una solicitud a:
+            <a href="mailto:servando.juarez@gmail.com"
+            class="underline">
+                servando.juarez@gmail.com
+            </a>.
+        </p>
+
+        <p class="mt-2">
+            Las actualizaciones de este aviso serán
+            publicadas en este mismo sitio web.
+        </p>
+
+    </div>
+</details>
+
   </footer>
 
   <!-- Interactive Application Logic -->
@@ -794,6 +963,16 @@
       btnWhatsapp.addEventListener('click', () => {
         const message = encodeURIComponent(buildQuoteText());
         const baseUrl = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : 'https://wa.me/';
+      
+try {
+    if (
+        localStorage.getItem('dosol_cookie_consent') === 'accepted' &&
+        typeof window.fbq === 'function'
+    ) {
+        window.fbq('track', 'Lead');
+    }
+} catch (e) {}
+
         window.open(`${baseUrl}?text=${message}`, '_blank', 'noopener,noreferrer');
       });
 
