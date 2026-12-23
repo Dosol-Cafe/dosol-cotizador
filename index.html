@@ -7,6 +7,8 @@
 <!-- Meta Pixel Code -->
 <script>
 function activarPixelMeta() {
+    // Prueba local: no enviar eventos al píxel de producción.
+    if (location.protocol === "file:" || ["localhost","127.0.0.1","::1"].includes(location.hostname)) return;
     if (window.fbq) return;
 
     !function(f,b,e,v,n,t,s)
@@ -411,16 +413,32 @@ reject.addEventListener('click', function () {
 
             <div>
               <label for="event-city" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70 mb-2">Ciudad / Municipio</label>
-              <input type="text" id="event-city" placeholder="Ej. Guadalupe, Monterrey, San Pedro..." list="mty-cities" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" />
-              <datalist id="mty-cities">
-                <option value="Guadalupe, N.L."></option>
-                <option value="Monterrey, N.L."></option>
-                <option value="San Pedro Garza García, N.L."></option>
-                <option value="San Nicolás de los Garza, N.L."></option>
-                <option value="Apodaca, N.L."></option>
-                <option value="Santa Catarina, N.L."></option>
-                <option value="General Escobedo, N.L."></option>
-              </datalist>
+              <select id="event-city" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition">
+                <option value="">Seleccionar municipio</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="delivery-mode" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70 mb-2">¿Cómo recibes tu pedido?</label>
+              <select id="delivery-mode" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition">
+                <option value="delivery">Entrega a domicilio</option>
+                <option value="pickup">Recoger personalmente · Sin costo</option>
+              </select>
+            </div>
+            <div id="delivery-location" class="sm:col-span-2 space-y-3">
+              <label for="colony-search" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70">Buscar colonia o código postal</label>
+              <input id="colony-search" type="search" placeholder="Ej. Obispado o 64060" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" autocomplete="off" />
+              <label for="event-colony" class="sr-only">Selecciona la colonia</label>
+              <select id="event-colony" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" aria-describedby="delivery-status">
+                <option value="">Selecciona primero el municipio</option>
+                <option value="other">No encuentro mi colonia</option>
+              </select>
+              <div id="other-address" hidden>
+                <label for="other-colony" class="block text-xs font-semibold uppercase tracking-wider text-espresso/70 mb-2">Escribe colonia, municipio y CP</label>
+                <input id="other-colony" class="w-full px-4 py-3 rounded-2xl bg-cream/60 border border-espresso/15 text-sm font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/50 focus:border-caramel transition" maxlength="160" placeholder="Colonia, municipio, CP" />
+              </div>
+              <p id="delivery-status" role="status" class="text-xs text-espresso/70">Selecciona tu colonia para calcular el envío.</p>
+              <p class="text-xs text-espresso/60">Hasta 15 km: $50 · Más de 15 y hasta 20 km: $100 · Otras zonas: por confirmar. Distancia en línea recta desde Galerías Monterrey.</p>
+              <p class="text-[10px] text-espresso/50">Datos postales: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer" class="underline">GeoNames</a> (CC BY 4.0), adaptados por DOSOL CAFÉ. Estimación por zona postal, sujeta a confirmar dirección.</p>
             </div>
           </div>
         </div>
@@ -502,10 +520,15 @@ reject.addEventListener('click', function () {
               </div>
             </div>
 
+            <div class="flex items-center justify-between gap-2 text-sm text-espresso px-1" aria-live="polite">
+              <div><p class="font-semibold">Envío</p><p id="sum-delivery-detail" class="text-xs text-espresso/55">Elige tu colonia</p></div>
+              <span id="sum-delivery-total" class="font-semibold whitespace-nowrap">Por confirmar</span>
+            </div>
+
             <!-- Total Box -->
             <div class="bg-cream rounded-2xl p-5 border border-espresso/10">
               <div class="flex items-baseline justify-between gap-2">
-                <span class="text-sm font-semibold text-espresso/80">Total estimado</span>
+                <span id="sum-total-label" class="text-sm font-semibold text-espresso/80">Subtotal (sin envío)</span>
                 <div class="text-right">
                   <span id="sum-grand-total" class="font-serif text-3xl sm:text-4xl font-bold text-espresso">$2,370</span>
                   <span class="text-xs font-semibold text-espresso/60 ml-1">MXN</span>
@@ -612,6 +635,7 @@ reject.addEventListener('click', function () {
   </footer>
 
   <!-- Interactive Application Logic -->
+  <script src="colonias.js"></script>
   <script>
     (function () {
       // Número de WhatsApp de DOSOL CAFÉ (reemplaza por tu número con código de país, ej. 528112345678)
@@ -624,6 +648,9 @@ reject.addEventListener('click', function () {
         moka: 10,
         date: '',
         city: '',
+        deliveryMode: 'delivery',
+        colonyId: '',
+        otherColony: '',
       };
 
       // DOM Elements
@@ -637,6 +664,42 @@ reject.addEventListener('click', function () {
 
       const dateInput = document.getElementById('event-date');
       const cityInput = document.getElementById('event-city');
+      const modeInput = document.getElementById('delivery-mode');
+      const colonySearch = document.getElementById('colony-search');
+      const colonyInput = document.getElementById('event-colony');
+      const otherInput = document.getElementById('other-colony');
+      const catalog = Array.isArray(window.DOSOL_COLONIAS?.colonias) ? window.DOSOL_COLONIAS.colonias : [];
+      const byId = new Map(catalog.map(r => [r.id, r]));
+      const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const towns = [...new Set(catalog.map(r => r.municipio))].sort((a,b)=>a.localeCompare(b,'es'));
+      for (const town of towns) cityInput.add(new Option(town,town));
+      cityInput.add(new Option('Otro municipio / No aparece','other'));
+      function fillColonies() {
+        const query = normalize(colonySearch.value);
+        const prior = state.colonyId;
+        colonyInput.replaceChildren(new Option(state.city ? 'Seleccionar colonia' : 'Selecciona primero el municipio',''));
+        const matches = catalog.filter(r=>r.municipio===state.city && normalize(r.colonia+' '+r.cp).includes(query));
+        for (const r of matches) colonyInput.add(new Option(r.colonia+' · CP '+r.cp,r.id));
+        colonyInput.add(new Option('No encuentro mi colonia','other'));
+        if ([...colonyInput.options].some(o=>o.value===prior)) colonyInput.value=prior;
+        else { state.colonyId=''; state.otherColony=''; otherInput.value=''; colonyInput.value=''; }
+      }
+      function deliveryQuote() {
+        if (state.deliveryMode==='pickup') return {fee:0, text:'Recoger personalmente', colony:null};
+        const row=byId.get(state.colonyId);
+        if (!row || row.municipio!==state.city) return {fee:null,text:state.colonyId==='other'?'Por confirmar con DOSOL CAFÉ':'Selecciona tu colonia',colony:null};
+        const fee = row.tarifa===50 || row.tarifa===100 ? row.tarifa : null;
+        return {fee,text:fee!==null?'Tarifa estimada por colonia':row.estado==='fuera_20'?'Fuera de radio: consulta disponibilidad':'Confirma la dirección con DOSOL CAFÉ',colony:row};
+      }
+      function deliveryUI(q) {
+        document.getElementById('delivery-location').hidden=state.deliveryMode==='pickup';
+        document.getElementById('other-address').hidden=state.colonyId!=='other' && state.city!=='other';
+        document.getElementById('delivery-status').textContent=q.delivery.text;
+        document.getElementById('sum-delivery-detail').textContent=q.delivery.text;
+        document.getElementById('sum-delivery-total').textContent=q.delivery.fee===null?'Por confirmar':q.delivery.fee===0?'Gratis':formatMXN(q.delivery.fee);
+        document.getElementById('sum-total-label').textContent=q.delivery.fee===null?'Subtotal (sin envío)':'Total estimado';
+      }
+
       const labelRadios = document.querySelectorAll('input[name="label-type"]');
       const customLabelPriceBadge = document.getElementById('custom-label-price-badge');
       const extraCheckboxes = document.querySelectorAll('.extra-checkbox');
@@ -735,7 +798,8 @@ reject.addEventListener('click', function () {
           }
         });
 
-        const grandTotal = baseTotal + labelTotal + extrasTotal;
+        const delivery = deliveryQuote();
+        const grandTotal = baseTotal + labelTotal + extrasTotal + (delivery.fee ?? 0);
 
         return {
           latte,
@@ -753,6 +817,7 @@ reject.addEventListener('click', function () {
           labelTotal,
           selectedExtras,
           extrasTotal,
+          delivery,
           grandTotal,
         };
       }
@@ -825,13 +890,17 @@ reject.addEventListener('click', function () {
           sumExtrasList.innerHTML = '';
         }
 
+        deliveryUI(q);
         sumGrandTotal.textContent = formatMXN(q.grandTotal);
       }
 
       // Build Plain Text Quote for WhatsApp & Clipboard
       function buildQuoteText() {
         const q = calculateQuote();
-        const cityText = state.city.trim() || 'Por definir';
+        const cityText = state.city==='other' ? 'Otro municipio' : state.city.trim() || 'Por definir';
+        const colonyText = q.delivery.colony ? q.delivery.colony.colonia+' (CP '+q.delivery.colony.cp+')' : state.deliveryMode==='pickup'?'No aplica':state.otherColony.trim()||'Por definir';
+        const totalLabel=q.delivery.fee===null?'SUBTOTAL SIN ENVÍO':'TOTAL ESTIMADO';
+        const shippingText=q.delivery.fee===null?'Por confirmar':q.delivery.fee===0?'Gratis':formatMXN(q.delivery.fee)+' MXN (estimado)';
         const flavorLines = [];
         if (q.latte > 0) flavorLines.push(`  • Latte: ${q.latte}`);
         if (q.caramel > 0) flavorLines.push(`  • Caramel: ${q.caramel}`);
@@ -851,11 +920,14 @@ reject.addEventListener('click', function () {
           `• *Tipo de evento:* ${state.eventType}\n` +
           `• *Fecha:* ${formatDate(state.date)}\n` +
           `• *Ciudad / Municipio:* ${cityText}\n` +
+          `• *Colonia:* ${colonyText}\n` +
+          `• *Entrega:* ${state.deliveryMode==='pickup'?'Recoger personalmente':'A domicilio'}\n` +
+          `• *Envío:* ${shippingText}\n` +
           `• *Cantidad total:* ${q.qty} latas (350ml) a ${formatMXN(q.unitPrice)} c/u = ${formatMXN(q.baseTotal)}\n` +
           `• *Sabores:*\n${flavorsText}\n` +
           `• *Etiqueta:* ${labelText}\n` +
           `• *Extras:*\n${extrasText}\n\n` +
-          `*TOTAL ESTIMADO: ${formatMXN(q.grandTotal)} MXN*\n\n` +
+          `*${totalLabel}: ${formatMXN(q.grandTotal)} MXN*\n\n` +
           `¿Me podrían confirmar disponibilidad y pasos para apartar mi fecha? ¡Gracias!`
         );
       }
@@ -940,10 +1012,19 @@ reject.addEventListener('click', function () {
         updateUI();
       });
 
-      cityInput.addEventListener('input', (e) => {
+      cityInput.addEventListener('change', (e) => {
         state.city = e.target.value;
+        state.colonyId = state.city==='other' ? 'other' : '';
+        state.otherColony = '';
+        otherInput.value='';
+        colonySearch.value='';
+        fillColonies();
         updateUI();
       });
+      modeInput.addEventListener('change', e=>{state.deliveryMode=e.target.value;updateUI();});
+      colonySearch.addEventListener('input', ()=>{fillColonies();updateUI();});
+      colonyInput.addEventListener('change', e=>{state.colonyId=e.target.value;state.otherColony='';otherInput.value='';updateUI();});
+      otherInput.addEventListener('input', e=>{state.otherColony=e.target.value;updateUI();});
 
       labelRadios.forEach((radio) => {
         radio.addEventListener('change', () => {
@@ -997,6 +1078,7 @@ try {
       });
 
       // Initialize
+      fillColonies();
       syncCardStyles();
       updateUI();
     })();
